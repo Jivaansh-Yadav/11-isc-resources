@@ -3,19 +3,17 @@ import { ArrowRight, BookOpen, FileText, GraduationCap, PlayCircle, X } from "lu
 
 // =============================================
 // ARCHIVE NOTICE — ISC 11
-// One-time sheet telling visitors this site is frozen and pointing them at
-// Lambda Prep (https://lambda-prep.pages.dev).
+// Shows on every visit: this site is frozen and Lambda Prep
+// (https://lambda-prep.pages.dev) is the live replacement.
 //
 // Design: slide-up sheet anchored to the bottom of the viewport, with the
 // same soft primary-coloured glow the hero uses and three square feature
 // tiles that mirror the subject grid. Monochrome tokens only.
+// There is no "don't show again": the notice reappears on every reload.
 // =============================================
 
 const LAMBDA_PREP_URL =
   "https://lambda-prep.pages.dev/?utm_source=11-isc-resources&utm_medium=archive-notice";
-
-const SEEN_KEY = "isc11_archive_notice_seen";
-const HIDDEN_KEY = "isc11_archive_notice_hidden";
 
 const FEATURES = [
   { icon: GraduationCap, title: "Classes 9–12", note: "ICSE & ISC" },
@@ -26,34 +24,44 @@ const FEATURES = [
 const ArchiveNotice = () => {
   const [open, setOpen] = useState(false);
 
-  const dismiss = (permanent: boolean) => {
-    setOpen(false);
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-      if (permanent) localStorage.setItem(HIDDEN_KEY, "1");
-    } catch (_) {
-      /* ignore */
-    }
-  };
+  const dismiss = () => setOpen(false);
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(HIDDEN_KEY) === "1") return;
-      if (sessionStorage.getItem(SEEN_KEY) === "1") return;
-    } catch (_) {
-      /* storage blocked — still show the notice */
+    let cancelled = false;
+    const reveal = () => {
+      if (!cancelled) setOpen(true);
+    };
+
+    // The splash screen owns the first ~2s; queue behind it instead of
+    // guessing a fixed delay, and show straight away on repeat reloads
+    // where the splash is skipped.
+    if (!document.querySelector(".splash-book")) {
+      const timer = window.setTimeout(reveal, 400);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
     }
 
-    // Let the splash screen finish before interrupting the visit.
-    const timer = window.setTimeout(() => setOpen(true), 2100);
-    return () => window.clearTimeout(timer);
+    const startedAt = Date.now();
+    const poll = window.setInterval(() => {
+      if (!document.querySelector(".splash-book") || Date.now() - startedAt > 5000) {
+        window.clearInterval(poll);
+        reveal();
+      }
+    }, 150);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(poll);
+    };
   }, []);
 
   useEffect(() => {
     if (!open) return;
 
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") dismiss(false);
+      if (event.key === "Escape") dismiss();
     };
 
     window.addEventListener("keydown", onKey);
@@ -68,7 +76,7 @@ const ArchiveNotice = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="isc-archive-notice-title"
-      onClick={() => dismiss(false)}
+      onClick={() => dismiss()}
     >
       <div
         className="isc-notice-sheet relative w-full max-w-xl overflow-hidden rounded-t-2xl border border-border bg-card px-5 pb-5 pt-3 text-card-foreground shadow-2xl sm:rounded-2xl sm:px-6 sm:pb-6 sm:pt-5"
@@ -97,7 +105,7 @@ const ArchiveNotice = () => {
 
           <button
             type="button"
-            onClick={() => dismiss(false)}
+            onClick={() => dismiss()}
             className="-mr-1 -mt-1 rounded-full p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
             aria-label="Dismiss notice"
           >
@@ -128,7 +136,7 @@ const ArchiveNotice = () => {
         <div className="relative mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
           <button
             type="button"
-            onClick={() => dismiss(false)}
+            onClick={() => dismiss()}
             className="rounded-xl px-4 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground"
           >
             Stay here
@@ -144,18 +152,9 @@ const ArchiveNotice = () => {
           </a>
         </div>
 
-        <div className="relative mt-3 flex items-center justify-between gap-3">
-          <span className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">
-            Free &middot; no sign-in &middot; updated weekly
-          </span>
-          <button
-            type="button"
-            onClick={() => dismiss(true)}
-            className="whitespace-nowrap text-[11px] text-muted-foreground underline decoration-border underline-offset-2 transition-colors hover:text-foreground"
-          >
-            Don&rsquo;t show again
-          </button>
-        </div>
+        <p className="relative mt-3 text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">
+          Free &middot; no sign-in &middot; updated weekly
+        </p>
       </div>
     </div>
   );
