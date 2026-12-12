@@ -1,3 +1,5 @@
+> **This site has moved.** `11-isc-resources.pages.dev` now answers every path with a 301 redirect to **[lambda-prep.pages.dev](https://lambda-prep.pages.dev/)**, which carries this ISC 11 Drive catalogue alongside ICSE 9–10 and ISC 12. This repository is kept as an archive.
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&color=0:080b12,55:0f2f5c,100:3b82f6&height=230&section=header&text=Class%2011%20ISC%20Resources&fontSize=44&fontColor=f2f6fb&fontAlignY=40&desc=Four%20subjects.%20Every%20file.%20One%20keyboard%20shortcut%20away.&descSize=17&descAlignY=62&animation=twinkling" alt="Class 11 ISC Resources" width="100%">
